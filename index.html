@@ -42,7 +42,42 @@ function show(){
  document.getElementById('authstate').textContent=loading?'Connecting securely…':currentUser?'Signed in as '+currentUser.email:'Not signed in';
  const c=document.getElementById('authcontrols');c.replaceChildren();
  if(loading)return;
- if(currentUser){const b=document.createElement('button');b.className='secondary';b.textContent='Sign out';b.onclick=async()=>{const {error}=await client.auth.signOut();if(error)message(error.message)};c.append(b);return}
+ if(currentUser){
+  const uid=currentUser.id;
+  const label=document.createElement('label');label.textContent='Display name';
+  const name=document.createElement('input');name.type='text';name.maxLength=80;name.placeholder='Your display name';name.setAttribute('aria-label','Display name');name.disabled=true;
+  const save=document.createElement('button');save.className='primary';save.textContent='Save display name';save.disabled=true;
+  const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Loading profile…';
+  const b=document.createElement('button');b.className='secondary';b.textContent='Sign out';b.onclick=async()=>{const {error}=await client.auth.signOut();if(error)message(error.message)};
+  c.append(label,name,save,b,status);
+  const profileRow=()=>Array.from(content.querySelectorAll('.row')).find(r=>r.firstElementChild?.textContent==='Display name')?.lastElementChild;
+  const active=()=>currentUser?.id===uid&&name.isConnected;
+  const display=val=>{const row=profileRow();if(row)row.textContent=val||'Not set'};
+  display('');
+  setTimeout(async()=>{
+   try{
+    const {data,error}=await client.from('profiles').select('display_name').eq('id',uid).maybeSingle();
+    if(!active())return;
+    if(error)throw error;
+    name.value=data?.display_name||'';display(name.value);
+    status.textContent='';name.disabled=false;save.disabled=false;
+   }catch(e){if(active())status.textContent='Could not load profile: '+e.message}
+  },0);
+  save.onclick=async()=>{
+   const value=name.value.trim();
+   if(!value){status.textContent='Enter a display name.';return}
+   if(!active())return;
+   save.disabled=true;name.disabled=true;status.textContent='Saving…';
+   try{
+    const {error}=await client.from('profiles').upsert({id:uid,display_name:value},{onConflict:'id'});
+    if(!active())return;
+    if(error)throw error;
+    name.value=value;display(value);status.textContent='Display name saved to your account.';
+   }catch(e){if(active())status.textContent='Could not save profile: '+e.message}
+   finally{if(active()){save.disabled=false;name.disabled=false}}
+  };
+  return
+ }
  const email=document.createElement('input');email.type='email';email.autocomplete='email';email.placeholder='Email address';email.setAttribute('aria-label','Email address');
  const pass=document.createElement('input');pass.type='password';pass.autocomplete='current-password';pass.placeholder='Password (at least 6 characters)';pass.setAttribute('aria-label','Password');
  const signup=document.createElement('button');signup.className='primary';signup.textContent='Create account';
