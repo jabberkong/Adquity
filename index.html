@@ -3,23 +3,25 @@
 </style></head><body><aside><div class="brand"><strong>📈 Adquity</strong><br><small>Watch Ads. Invest. Grow.</small></div><nav id="nav"></nav><p class="muted" style="padding:15px;font-size:12px">DEMO MODE · Simulated balances and companies. No actual ads, shares, or payments.</p></aside><main><div class="top"><div><h1 id="title">Dashboard</h1><small id="subtitle">Your advertising-funded investment overview</small></div><div class="pill">● <span class="positive">Demo account</span> · Dark mode</div></div><div id="content"></div></main><script>
 const companies=[['Apple','AAPL',28.2],['Microsoft','MSFT',18.6],['Amazon','AMZN',15.1],['NVIDIA','NVDA',12.4],['Tesla','TSLA',8.9],['Other','—',16.8]];
 const screens=['Dashboard','Watch Ads & Invest','My Portfolio','Companies','Community','Account Settings','Advertiser Portal'];
-let page='Dashboard', watched=0, earnings=62.50, pending=0, demoBudget=25000, campaign=false, completed=false;
+let rewardReady=false, rewardBusy=false, rewardNote="Sign in to save demo rewards.";
+let page='Dashboard', watched=0, earnings=0, pending=0, demoBudget=25000, campaign=false, completed=false;
 const $=s=>document.querySelector(s); const fmt=n=>'$'+n.toFixed(2);
 function card(inner,cls='full'){return `<section class="card ${cls}">${inner}</section>`}
 function row(a,b){return `<div class="row"><span>${a}</span><strong>${b}</strong></div>`}
 function nav(p){page=p;saveDemo();document.querySelector('#nav').innerHTML=screens.map(s=>`<button class="nav ${s===p?'active':''}" onclick="nav('${s}')">${({'Dashboard':'▣','Watch Ads & Invest':'▶','My Portfolio':'◉','Companies':'▥','Community':'♧','Account Settings':'⚙','Advertiser Portal':'▤'})[s]} &nbsp; ${s}</button>`).join('');$('#title').textContent=p;$('#subtitle').textContent=({'Dashboard':'Your advertising-funded investment overview','Watch Ads & Invest':'Choose an advertiser and complete a qualifying demo ad','Community':'Community trends and administrator-approved discussions','Advertiser Portal':'Create and monitor advertising campaigns — demo only'})[p]||'Adquity interactive prototype';render()}
 function chart(){return `<div class="chartrow"><div class="donut"><div class="hole">${page==='Community'?'Community<br>allocation':'$248.73<br><small>Total value</small>'}</div></div><div class="legend">${companies.map(c=>row(`${c[0]} (${c[1]})`,c[2]+'%')).join('')}</div></div>`}
-function dashboard(){return `<div class="grid">${card('Portfolio Value<b>$248.73</b><span class="positive">▲ +$18.42 (+8.01%)</span>','kpi')}${card(`Ad Earnings (Total)<b>${fmt(earnings)}</b><small>Verified simulated earnings</small>`,'kpi')}${card(`Pending Rewards<b>${fmt(pending)}</b><small>Not yet invested</small>`,'kpi')}${card('<button class="primary" onclick="nav(\'Watch Ads & Invest\')">▶ Watch Ads & Invest</button><p>Earn a simulated investment reward by viewing an ad.</p>','kpi')}${card('<h2>My Portfolio</h2>'+chart(),'wide')}${card('<h2>Investment Performance</h2><p class="positive stat">+8.01%</p><p>Illustrative return, not a forecast.</p><div class="notice">Prices update every 15 minutes in the planned product. This demo uses static values.</div>','side')}${card('<h2>My Holdings</h2>'+companies.slice(0,5).map(c=>row(c[0]+' ('+c[1]+')',fmt(248.73*c[2]/100))).join(''),'wide')}${card('<h2>Community</h2><p>Explore aggregate company allocations and official discussions.</p><button class="secondary" onclick="nav(\'Community\')">Open Community →</button>','side')}</div>`}
-function watch(){return `<div class="grid">${card(`<h2>Simulated Ad Earnings</h2><div class="stat">${fmt(earnings)}</div><p>Completed demo ads: ${watched}</p>`,'half')}${card(`<h2>How rewards work</h2><p>90% of attributable advertiser revenue is proposed for investments in that advertiser; 10% is retained by Adquity. Real implementation requires legal approval.</p>`,'half')}${card(`<h2>Watch a Demo Ad</h2><label>Choose the advertiser</label><select id="adco" class="field"><option>Apple</option><option>Microsoft</option><option>Amazon</option><option>NVIDIA</option><option>Tesla</option></select><div class="video"><div><b>▶</b><h2>Sample advertisement</h2><small>30-second ad · illustrative reward $0.05</small></div></div><p class="muted">This is a simulated ad completion; no advertising revenue is generated.</p><button class="primary" onclick="completeAd()">Complete Demo Ad (+$0.05)</button><div id="admsg"></div>`,'wide')}${card('<h2>Ad Preferences</h2><label><input type="checkbox" checked> Prioritize followed companies</label><label><input type="checkbox"> Discover new companies</label><label><input type="checkbox" checked> Require Watch Next confirmation</label><p class="muted">Each ad must be deliberately started in the production app.</p>','side')}</div>`}
-function completeAd(){const c=$('#adco').value;watched++;earnings+=.05;pending+=.05;saveDemo();render();$('#admsg').innerHTML=`<div class="notice">Demo complete: $0.05 pending allocation to ${c}. No real investment occurred.</div>`}
+function dashboard(){return `<div class="grid">${card('Portfolio Value<b>$248.73</b><span class="positive">▲ +$18.42 (+8.01%)</span>','kpi')}${card(`Ad Earnings (Total)<b>${fmt(earnings)}</b><small>Account demo earnings</small>`,'kpi')}${card(`Pending Rewards<b>${fmt(pending)}</b><small>Not yet invested</small>`,'kpi')}${card('<button class="primary" onclick="nav(\'Watch Ads & Invest\')">▶ Watch Ads & Invest</button><p>Earn a simulated investment reward by viewing an ad.</p>','kpi')}${card('<h2>My Portfolio</h2>'+chart(),'wide')}${card('<h2>Investment Performance</h2><p class="positive stat">+8.01%</p><p>Illustrative return, not a forecast.</p><div class="notice">Prices update every 15 minutes in the planned product. This demo uses static values.</div>','side')}${card('<h2>My Holdings</h2>'+companies.slice(0,5).map(c=>row(c[0]+' ('+c[1]+')',fmt(248.73*c[2]/100))).join(''),'wide')}${card('<h2>Community</h2><p>Explore aggregate company allocations and official discussions.</p><button class="secondary" onclick="nav(\'Community\')">Open Community →</button>','side')}</div>`}
+function watch(){return `<div class="grid">${card(`<h2>Simulated Ad Earnings</h2><div class="stat">${fmt(earnings)}</div><p>Completed demo ads: ${watched}</p>`,'half')}${card(`<h2>How rewards work</h2><p>90% of attributable advertiser revenue is proposed for investments in that advertiser; 10% is retained by Adquity. Real implementation requires legal approval.</p>`,'half')}${card(`<h2>Watch a Demo Ad</h2><label>Choose the advertiser</label><select id="adco" class="field"><option>Apple</option><option>Microsoft</option><option>Amazon</option><option>NVIDIA</option><option>Tesla</option></select><div class="video"><div><b>▶</b><h2>Sample advertisement</h2><small>30-second ad · illustrative reward $0.05</small></div></div><p class="muted">This is a simulated ad completion; no advertising revenue is generated.</p><button class="primary" onclick="completeAd()" ${!rewardReady||rewardBusy?'disabled':''}>Complete Demo Ad (+$0.05)</button><div id="admsg" role="status"></div><p class="muted">${rewardNote}</p>`,'wide')}${card('<h2>Ad Preferences</h2><label><input type="checkbox" checked> Prioritize followed companies</label><label><input type="checkbox"> Discover new companies</label><label><input type="checkbox" checked> Require Watch Next confirmation</label><p class="muted">Each ad must be deliberately started in the production app.</p>','side')}</div>`}
+function completeAd(){if(window.recordDemoReward)window.recordDemoReward();}
+
 function community(){return `<div class="grid">${card('<h2>Community Investment Pie Chart</h2>'+chart()+'<p class="muted">Illustrative aggregate distribution; no user balances are disclosed.</p>','wide')}${card('<h2>Community Overview</h2><p class="stat">124,638</p><small>Illustrative active users</small><hr style="border-color:#285065"><p>37 participating companies (demo)</p>','side')}${card('<h2>Official Discussion Threads</h2>'+['Market Trends This Week','Apple: Product Launch','NVIDIA: AI Growth Outlook','Tesla: Expansion & Production'].map(t=>`<div class="thread"><b>${t}</b><p class="muted">Administrator-created topic</p><button class="secondary" onclick="alert('Demo: commenting is locked until verified investment thresholds are met.')">View discussion</button></div>`).join(''),'wide')}${card('<h2>Why Can’t I Post?</h2><p><b class="gold">General forum:</b> $5 lifetime verified ad-funded investments.</p><p><b class="gold">Company forum:</b> $10 invested in that company and an active position.</p><p>Anyone may read. Only administrators create threads. Holdings remain private.</p>','side')}</div>`}
 function account(){return `<div class="grid">${card('<h2>Profile</h2>'+row('Display name','Demo Investor')+row('Account status','Demo')+row('Verification','Not verified')+row('Country','United States'),'half')}${card('<h2>Posting Access</h2>'+row('General forum','Locked')+row('Company forums','Locked')+'<p class="muted">Simulated earnings do not unlock real privileges.</p>','half')}${card('<h2>Preferences</h2>'+row('Theme','Dark')+row('Notifications','Enabled (concept)')+row('Language','English'),'half')}${card('<h2>Security & Privacy</h2>'+row('Two-factor authentication','Planned')+row('Data export','Planned')+row('Withdrawal methods','Not connected'),'half')}</div>`}
 function advertiser(){return `<div class="grid">${card('<h2>Ad Views</h2><div class="stat">427,856</div><small>Sample data</small>','kpi')}${card('<h2>Verified Completions</h2><div class="stat">412,309</div><small>Sample data</small>','kpi')}${card('<h2>Budget</h2><div class="stat">$25,000</div><small>Sample data</small>','kpi')}${card('<h2>Campaigns</h2><div class="stat">'+(campaign?'1':'0')+'</div><small>Created in this demo</small>','kpi')}${card(`<h2>Create Campaign</h2><label>Campaign name</label><input id="campaignname" class="field" placeholder="New product launch"><label>Budget (USD)</label><input class="field" id="budget" type="number" min="1" value="1000"><button class="primary" onclick="createCampaign()">Create Demo Campaign</button><div id="campmsg"></div>`,'half')}${card('<h2>Campaign Review</h2><p>Uploaded advertising creative, budgets, and claims require compliance checks.</p><p class="muted">Demo campaigns do not run or charge money.</p>','half')}</div>`}
 function createCampaign(){const n=$('#campaignname').value.trim(),b=Number($('#budget').value);if(!n||!(b>0)){alert('Enter a campaign name and positive budget.');return}campaign=true;saveDemo();render();$('#campmsg').innerHTML='<div class="notice">Demo campaign created. No advertisement was published.</div>'}
 // Local-only demo persistence. No accounts, financial transactions, or server storage.
 const STORAGE_KEY='adquity-demo-v2';
-function saveDemo(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({page,watched,earnings,pending,campaign}))}catch(e){}}
-function loadDemo(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!d||typeof d!=='object')return;if(screens.includes(d.page))page=d.page;if(Number.isInteger(d.watched)&&d.watched>=0)watched=d.watched;if(Number.isFinite(d.earnings)&&d.earnings>=0)earnings=d.earnings;if(Number.isFinite(d.pending)&&d.pending>=0)pending=d.pending;if(typeof d.campaign==='boolean')campaign=d.campaign}catch(e){}}
+function saveDemo(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({page,campaign}))}catch(e){}}
+function loadDemo(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!d||typeof d!=='object')return;if(screens.includes(d.page))page=d.page;if(typeof d.campaign==='boolean')campaign=d.campaign}catch(e){}}
 function render(){let body=({'Dashboard':dashboard,'Watch Ads & Invest':watch,'My Portfolio':dashboard,'Companies':()=>`<div class="grid">${card('<h2>Participating Companies</h2>'+companies.slice(0,5).map(c=>row(c[0]+' ('+c[1]+')',`<button class="secondary" onclick="nav('Watch Ads & Invest')">Watch ads →</button>`)).join(''))}</div>`,'Community':community,'Account Settings':account,'Advertiser Portal':advertiser})[page]();$('#content').innerHTML=body}loadDemo();nav(page);
 </script>
 <style>
@@ -31,7 +33,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_fBbuqm2hmyAqWnIvC-eODQ_1Lme0AT-";
 let client=null, currentUser=null, loading=true;
 const authStatus=document.createElement('div');
 authStatus.className='card authbox';
-authStatus.innerHTML=`<h2>Adquity Account</h2><div id="authstate">Connecting securely…</div><div id="authcontrols"></div><p id="authmessage" class="authmsg" role="status"></p><small>Account sign-in is real. Portfolio balances, ad rewards, and campaign data remain simulated and saved only on this device.</small>`;
+authStatus.innerHTML=`<h2>Adquity Account</h2><div id="authstate">Connecting securely…</div><div id="authcontrols"></div><p id="authmessage" class="authmsg" role="status"></p><small>Account sign-in is real. Demo ad rewards are saved to your account. Portfolio values remain illustrative; campaign data stays on this device.</small>`;
 const content=document.getElementById('content');
 function mountAuth(){
  if(!document.getElementById('authstate')) content.prepend(authStatus);
@@ -92,12 +94,44 @@ function show(){
     :await client.auth.signInWithPassword({email:email.value.trim(),password:pass.value});
    if(result.error)message(result.error.message);
    else if(mode==='signup'&&!result.data.session)message('Check your email for a confirmation link, then return here to sign in.');
-   else message('Signed in successfully. Your demo balances are still stored only on this device.');
+   else message('Signed in successfully. Your demo rewards are linked to your account.');
   }catch(e){message('Unable to connect. Check your internet connection.')}
   finally{button.disabled=false}
  };
  c.append(email,pass,signup,login);
 }
+let rewardVersion=0;
+async function syncRewards(){
+ const version=++rewardVersion, uid=currentUser?.id;
+ rewardReady=false; rewardBusy=false; watched=0; earnings=0; pending=0;
+ rewardNote=uid?'Loading account rewards…':'Sign in to save demo rewards.';
+ if(page!=='Account Settings')render();
+ if(!uid)return;
+ try{
+  let count=0,cents=0,offset=0;
+  while(true){
+   const {data,error}=await client.from('demo_rewards').select('id,reward_cents').eq('user_id',uid).order('id').range(offset,offset+499);
+   if(version!==rewardVersion)return;
+   if(error)throw error;
+   count+=data.length; cents+=data.reduce((sum,r)=>sum+r.reward_cents,0);
+   if(data.length<500)break; offset+=data.length;
+  }
+  watched=count; earnings=pending=cents/100; rewardReady=true; rewardNote='Demo rewards saved to your account.';
+ }catch(e){if(version!==rewardVersion)return;rewardNote='Could not load rewards. Refresh to retry.';}
+ if(version===rewardVersion&&page!=='Account Settings')render();
+}
+window.recordDemoReward=async function(){
+ if(!rewardReady||rewardBusy||!currentUser)return;
+ const uid=currentUser.id, version=rewardVersion, advertiser=$('#adco').value;
+ rewardBusy=true; rewardNote='Saving demo reward…'; render();
+ try{
+  const {error}=await client.from('demo_rewards').insert({id:crypto.randomUUID(),user_id:uid,advertiser,reward_cents:5,created_at:new Date().toISOString()});
+  if(version!==rewardVersion)return;
+  if(error)throw error;
+  await syncRewards();
+  if(currentUser?.id===uid&&page==='Watch Ads & Invest'&&rewardReady){$('#admsg').textContent='Demo reward saved: $0.05 for '+advertiser+'. No real investment occurred.';$('#adco').value=advertiser;}
+ }catch(e){if(version!==rewardVersion)return;rewardBusy=false;rewardReady=false;rewardNote='Reward could not be confirmed. Refresh before trying again.';if(page!=='Account Settings')render();}
+};
 const originalRender=window.render;
 window.render=function(){originalRender();if(document.getElementById('title').textContent==='Account Settings')show()};
 try{
@@ -106,7 +140,7 @@ try{
  const {data,error}=await client.auth.getSession();
  if(error)throw error;
  currentUser=data.session?.user||null;
- client.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;if(document.getElementById('title').textContent==='Account Settings')show()});
+ client.auth.onAuthStateChange((_event,session)=>{const previous=currentUser?.id;currentUser=session?.user||null;if(previous!==currentUser?.id){setTimeout(syncRewards,0);rewardVersion++;rewardReady=false;rewardBusy=false;watched=0;earnings=0;pending=0;rewardNote='Loading account rewards…';if(page!=='Account Settings')render();}if(document.getElementById('title').textContent==='Account Settings')show()});
  loading=false;
 }catch(e){loading=false;const oldShow=show;show=function(){oldShow();message('Account service could not load. Your demo still works. Refresh and try again.')} }
 if(document.getElementById('title').textContent==='Account Settings')show();
