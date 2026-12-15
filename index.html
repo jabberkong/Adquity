@@ -131,7 +131,7 @@ window.recordDemoReward=async function(){
  const uid=currentUser.id, version=rewardVersion, advertiser=$('#adco').value;
  rewardBusy=true; rewardNote='Saving demo reward…'; render();
  try{
-  const {error}=await client.from('demo_rewards').insert({id:crypto.randomUUID(),user_id:uid,advertiser,reward_cents:5,created_at:new Date().toISOString()});
+  const {error}=await client.rpc('issue_demo_reward',{p_advertiser:advertiser});
   if(version!==rewardVersion)return;
   if(error)throw error;
   await syncRewards();
