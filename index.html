@@ -293,6 +293,26 @@ async function syncRewards(){
  }catch(e){if(version!==rewardVersion)return;rewardNote='Could not load rewards: '; rewardNote += String(e.message || e) + '. Refresh to retry.';}
  if(version===rewardVersion&&page!=='Account Settings')render();
 }
+async function startSelectedCampaign(c) {
+ if (!c || !campaignCatalogReady) {
+  throw new Error("No available campaign selected");
+ }
+
+ const {data, error} = await client.rpc(
+  "start_campaign_session",
+  {
+   p_campaign_id: c.campaign_id
+  }
+ );
+
+ if (error) throw error;
+
+ if (typeof data !== "string" || !data) {
+  throw new Error("No ad session ID returned");
+ }
+
+ return data;
+}
 window.recordDemoReward=async function(){
  if(!rewardReady||rewardBusy||!currentUser)return;
  const uid=currentUser.id, version=rewardVersion, advertiser=$('#adco').value;
