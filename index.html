@@ -59,6 +59,66 @@ function campaignOptions() {
    </option>`
  ).join("");
 }
+function campaignAdPanel() {
+ const c = getSelectedCampaign();
+ const duration = rewardBusy
+  ? adDuration : Number(c?.duration_seconds || 30);
+ const reward = rewardBusy
+  ? adRewardCents : Number(c?.reward_cents || 0);
+
+ return `
+ <h2>Watch a Demo Ad</h2>
+
+ <label for="campaignSelect">
+ Choose an advertising campaign
+ </label>
+
+ <select id="campaignSelect" class="field"
+ onchange="selectCampaign(this.value)"
+ ${!campaignCatalogReady || rewardBusy ? 'disabled' : ''}>
+ ${campaignOptions()}
+ </select>
+
+ <p class="muted">
+ ${escapeHtml(campaignCatalogNote)}
+ </p>
+
+ <div class="video">
+ <div>
+ <b>▶</b>
+ <h2>${escapeHtml(c?.title || "Sample advertisement")}</h2>
+ <p>${escapeHtml(c?.description || "")}</p>
+ <small>
+ Simulated ad · ${duration} seconds ·
+ Reward ${fmt(reward / 100)}
+ </small>
+ </div>
+ </div>
+
+ <p class="muted">
+ No actual advertising revenue is generated.
+ </p>
+
+ <button class="primary" onclick="completeAd()"
+ ${!rewardReady || rewardBusy || !campaignCatalogReady || !c
+ ? 'disabled' : ''}>
+ Start Demo Ad (+${fmt(reward / 100)})
+ </button>
+
+ <div id="adprogress" ${rewardBusy ? '' : 'hidden'}>
+ <p id="adcount" role="status">
+ ${escapeHtml(adPhase)}
+ </p>
+ <progress id="adbar" max="${duration}"
+ value="${Math.max(0, duration - adSeconds)}"
+ style="width:100%;accent-color:#06bd64">
+ </progress>
+ </div>
+
+ <div id="admsg" role="status"></div>
+ <p class="muted" id="rewardstatus"></p>
+ `;
+}
 let adSeconds=0, adAdvertiser="", adPhase="";
 let rewardReady=false, rewardBusy=false, rewardNote="Sign in to save demo rewards.";
 let page='Dashboard', watched=0, earnings=0, pending=0, demoBudget=25000, campaign=false, completed=false;
