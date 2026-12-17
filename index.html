@@ -113,6 +113,53 @@ function show(){
  };
  c.append(email,pass,signup,login);
 }
+let catalogVersion = 0;
+
+async function loadCampaignCatalog() {
+ const version = ++catalogVersion;
+ const uid = currentUser?.id;
+
+ availableCampaigns = [];
+ selectedCampaignId = "";
+ campaignCatalogReady = false;
+ campaignCatalogNote = uid
+  ? "Loading available campaigns..."
+  : "Sign in to load available campaigns.";
+
+ if (!uid) return;
+
+ try {
+  const {data, error} = await client
+   .from("available_demo_campaigns")
+   .select("*")
+   .order("advertiser_name")
+   .order("title")
+   .order("campaign_id");
+
+  if (version !== catalogVersion ||
+      currentUser?.id !== uid) return;
+
+  if (error) throw error;
+
+  availableCampaigns = data || [];
+  campaignCatalogReady = true;
+
+  selectedCampaignId =
+   availableCampaigns[0]?.campaign_id || "";
+
+  campaignCatalogNote = availableCampaigns.length
+   ? "Available campaigns loaded."
+   : "No campaigns are currently available.";
+
+ } catch (e) {
+  if (version !== catalogVersion ||
+      currentUser?.id !== uid) return;
+
+  campaignCatalogNote =
+   "Could not load campaigns: " +
+   String(e.message || e);
+ }
+}
 let rewardVersion=0;
 async function syncRewards(){
  const version=++rewardVersion, uid=currentUser?.id;
