@@ -143,6 +143,7 @@ async function loadCampaignCatalog() {
 
   availableCampaigns = data || [];
   campaignCatalogReady = true;
+  console.log("Campaigns loaded:", availableCampaigns.length);
 
   selectedCampaignId =
    availableCampaigns[0]?.campaign_id || "";
