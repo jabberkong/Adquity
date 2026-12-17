@@ -41,6 +41,24 @@ function escapeHtml(value) {
   .replace(/"/g, "&quot;")
   .replace(/'/g, "&#39;");
 }
+function campaignOptions() {
+ if (!campaignCatalogReady) {
+  return '<option value="">Loading campaigns...</option>';
+ }
+
+ if (!availableCampaigns.length) {
+  return '<option value="">No campaigns available</option>';
+ }
+
+ return availableCampaigns.map(c =>
+  `<option value="${escapeHtml(c.campaign_id)}"
+   ${c.campaign_id === selectedCampaignId ? 'selected' : ''}>
+   ${escapeHtml(c.title)}
+   — ${Number(c.duration_seconds)}s
+   — ${fmt(Number(c.reward_cents)/100)}
+   </option>`
+ ).join("");
+}
 let adSeconds=0, adAdvertiser="", adPhase="";
 let rewardReady=false, rewardBusy=false, rewardNote="Sign in to save demo rewards.";
 let page='Dashboard', watched=0, earnings=0, pending=0, demoBudget=25000, campaign=false, completed=false;
