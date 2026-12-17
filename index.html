@@ -4,6 +4,12 @@ button:disabled{opacity:.55;cursor:not-allowed}progress{height:14px;margin:8px 0
 const companies=[['Apple','AAPL',28.2],['Microsoft','MSFT',18.6],['Amazon','AMZN',15.1],['NVIDIA','NVDA',12.4],['Tesla','TSLA',8.9],['Other','—',16.8]];
 const screens=['Dashboard','Watch Ads & Invest','My Portfolio','Companies','Community','Account Settings','Advertiser Portal'];
 let advertiserBalances=[];
+let availableCampaigns = [];
+let selectedCampaignId = "";
+let campaignCatalogReady = false;
+let campaignCatalogNote = "Sign in to load available campaigns.";
+let adDuration = 30;
+let adRewardCents = 5;
 let adSeconds=0, adAdvertiser="", adPhase="";
 let rewardReady=false, rewardBusy=false, rewardNote="Sign in to save demo rewards.";
 let page='Dashboard', watched=0, earnings=0, pending=0, demoBudget=25000, campaign=false, completed=false;
