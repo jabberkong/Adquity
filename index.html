@@ -10,6 +10,37 @@ let campaignCatalogReady = false;
 let campaignCatalogNote = "Sign in to load available campaigns.";
 let adDuration = 30;
 let adRewardCents = 5;
+function getSelectedCampaign() {
+ return availableCampaigns.find(
+  c => c.campaign_id === selectedCampaignId
+ ) || null;
+}
+
+function selectCampaign(id) {
+ if (rewardBusy) return;
+
+ const selected = availableCampaigns.find(
+  c => c.campaign_id === id
+ );
+
+ if (!selected) return;
+
+ selectedCampaignId = selected.campaign_id;
+ adAdvertiser = selected.advertiser_name;
+ adDuration = Number(selected.duration_seconds);
+ adRewardCents = Number(selected.reward_cents);
+
+ render();
+}
+
+function escapeHtml(value) {
+ return String(value ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
+}
 let adSeconds=0, adAdvertiser="", adPhase="";
 let rewardReady=false, rewardBusy=false, rewardNote="Sign in to save demo rewards.";
 let page='Dashboard', watched=0, earnings=0, pending=0, demoBudget=25000, campaign=false, completed=false;
