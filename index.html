@@ -133,7 +133,34 @@ function balanceCard(){
  return card(title+companies.slice(0,5).map(c=>{const b=advertiserBalances.find(r=>r.advertiser===c[0]);return row(c[0]+' ('+c[1]+') · '+(b?.completed_ads||0)+' completed ads',fmt((b?.total_cents||0)/100))}).join('')+'<p class="muted">Simulated pending rewards only. No shares have been purchased.</p>');
 }
 function dashboard(){return `<div class="grid">${card('Portfolio Value<b>$248.73</b><span class="positive">▲ +$18.42 (+8.01%)</span>','kpi')}${card(`Ad Earnings (Total)<b>${fmt(earnings)}</b><small>Account demo earnings</small>`,'kpi')}${card(`Pending Rewards<b>${fmt(pending)}</b><small>Not yet invested</small>`,'kpi')}${card('<button class="primary" onclick="nav(\'Watch Ads & Invest\')">▶ Watch Ads & Invest</button><p>Earn a simulated investment reward by viewing an ad.</p>','kpi')}${balanceCard()}${card('<h2>My Portfolio</h2>'+chart(),'wide')}${card('<h2>Investment Performance</h2><p class="positive stat">+8.01%</p><p>Illustrative return, not a forecast.</p><div class="notice">Prices update every 15 minutes in the planned product. This demo uses static values.</div>','side')}${card('<h2>My Holdings</h2>'+companies.slice(0,5).map(c=>row(c[0]+' ('+c[1]+')',fmt(248.73*c[2]/100))).join(''),'wide')}${card('<h2>Community</h2><p>Explore aggregate company allocations and official discussions.</p><button class="secondary" onclick="nav(\'Community\')">Open Community →</button>','side')}</div>`}
-function watch(){return `<div class="grid">${card(`<h2>Simulated Ad Earnings</h2><div class="stat">${fmt(earnings)}</div><p>Completed demo ads: ${watched}</p>`,'half')}${card(`<h2>How rewards work</h2><p>90% of attributable advertiser revenue is proposed for investments in that advertiser; 10% is retained by Adquity. Real implementation requires legal approval.</p>`,'half')}${card(`<h2>Watch a Demo Ad</h2><label>Choose the advertiser</label><select id="adco" class="field" ${rewardBusy?'disabled':''}><option>Apple</option><option>Microsoft</option><option>Amazon</option><option>NVIDIA</option><option>Tesla</option></select><div class="video"><div><b>▶</b><h2>Sample advertisement</h2><small>Simulated ad · illustrative reward $0.05</small></div></div><p class="muted">This is a simulated ad completion; no advertising revenue is generated.</p><button class="primary" onclick="completeAd()" ${!rewardReady||rewardBusy?'disabled':''}>Start Demo Ad (+$0.05)</button><div id="adprogress" ${rewardBusy?'':'hidden'}><p id="adcount" role="status">${adPhase}</p><progress id="adbar" max="30" value="${30-adSeconds}" style="width:100%;accent-color:#06bd64"></progress></div><div id="admsg" role="status"></div><p class="muted" id="rewardstatus"></p>`,'wide')}${balanceCard()}${card('<h2>Ad Preferences</h2><label><input type="checkbox" checked> Prioritize followed companies</label><label><input type="checkbox"> Discover new companies</label><label><input type="checkbox" checked> Require Watch Next confirmation</label><p class="muted">Each ad must be deliberately started in the production app.</p>','side')}</div>`}
+function watch() {
+ return `<div class="grid">
+
+ ${card(`
+ <h2>Simulated Ad Earnings</h2>
+ <div class="stat">${fmt(earnings)}</div>
+ <p>Completed demo ads: ${watched}</p>
+ `,'half')}
+
+ ${card(`
+ <h2>How rewards work</h2>
+ <p>90% of attributable advertiser revenue is proposed for investments in that advertiser; 10% is retained by Adquity. Real implementation requires legal approval.</p>
+ `,'half')}
+
+ ${card(campaignAdPanel(),'wide')}
+
+ ${balanceCard()}
+
+ ${card(`
+ <h2>Ad Preferences</h2>
+ <label><input type="checkbox" checked> Prioritize followed companies</label>
+ <label><input type="checkbox"> Discover new companies</label>
+ <label><input type="checkbox" checked> Require Watch Next confirmation</label>
+ <p class="muted">Each ad must be deliberately started in the production app.</p>
+ `,'side')}
+
+ </div>`;
+ }
 function completeAd(){if(window.recordDemoReward)window.recordDemoReward();}
 
 function community(){return `<div class="grid">${card('<h2>Community Investment Pie Chart</h2>'+chart()+'<p class="muted">Illustrative aggregate distribution; no user balances are disclosed.</p>','wide')}${card('<h2>Community Overview</h2><p class="stat">124,638</p><small>Illustrative active users</small><hr style="border-color:#285065"><p>37 participating companies (demo)</p>','side')}${card('<h2>Official Discussion Threads</h2>'+['Market Trends This Week','Apple: Product Launch','NVIDIA: AI Growth Outlook','Tesla: Expansion & Production'].map(t=>`<div class="thread"><b>${t}</b><p class="muted">Administrator-created topic</p><button class="secondary" onclick="alert('Demo: commenting is locked until verified investment thresholds are met.')">View discussion</button></div>`).join(''),'wide')}${card('<h2>Why Can’t I Post?</h2><p><b class="gold">General forum:</b> $5 lifetime verified ad-funded investments.</p><p><b class="gold">Company forum:</b> $10 invested in that company and an active position.</p><p>Anyone may read. Only administrators create threads. Holdings remain private.</p>','side')}</div>`}
