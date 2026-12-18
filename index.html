@@ -302,7 +302,12 @@ async function loadCampaignCatalog() {
 let rewardVersion=0;
 async function syncRewards(){
  const version=++rewardVersion, uid=currentUser?.id;
- loadCampaignCatalog();
+ loadCampaignCatalog().then(() => {
+  if (version === rewardVersion &&
+      page === "Watch Ads & Invest") {
+   render();
+  }
+ });
  rewardReady=false; rewardBusy=false; watched=0; earnings=0; pending=0; advertiserBalances=[];
  rewardNote=uid?'Loading account rewards…':'Sign in to save demo rewards.';
  if(page!=='Account Settings')render();
