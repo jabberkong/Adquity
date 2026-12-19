@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adquity 2.0 — Functional Prototype</title><style>
 :root{font-family:Inter,system-ui,Arial;background:#04111d;color:#f5f9fc}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}aside{position:fixed;width:245px;inset:0 auto 0 0;background:#061927;border-right:1px solid #1e4050;padding:24px 13px}h1{margin:0;font-size:32px}small,.muted{color:#a5b7c3}.brand{text-align:center;margin-bottom:38px}.brand strong{font-size:32px}.brand span{color:#ffd34b}.nav{display:block;width:100%;text-align:left;background:transparent;border:0;color:#dbe9ef;padding:14px 17px;border-radius:12px;margin:5px 0}.nav.active,.primary{background:linear-gradient(120deg,#00864e,#06bd64);color:white;border:1px solid #3ae58a}.nav:hover{background:#164537}main{margin-left:245px;padding:30px;max-width:1550px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.pill{border:1px solid #245166;border-radius:40px;padding:9px 16px;color:#c7d6e0}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}.card{background:linear-gradient(145deg,#092536,#071a29);border:1px solid #285065;border-radius:17px;padding:22px;min-width:0}.kpi{grid-column:span 3}.kpi b{font-size:30px;display:block;margin-top:12px}.wide{grid-column:span 7}.side{grid-column:span 5}.half{grid-column:span 6}.full{grid-column:span 12}.positive{color:#42e38d}.gold{color:#f8cf48}.primary{padding:13px 20px;border-radius:12px;font-weight:700}.secondary{padding:10px 15px;border-radius:10px;background:#113448;color:#fff;border:1px solid #366071}h2{font-size:22px;margin:0 0 16px}h3{margin:0 0 10px}p{line-height:1.55}.row{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #234457;padding:12px 0}.row:last-child{border:0}.donut{width:240px;height:240px;flex-shrink:0;border-radius:50%;background:conic-gradient(#24a4ff 0 28%,#30d37c 28% 47%,#ffcf3d 47% 62%,#76d92d 62% 75%,#ff5d63 75% 84%,#aa74ec 84% 100%);display:grid;place-items:center}.hole{width:142px;height:142px;background:#092536;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:800}.chartrow{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.legend{flex:1;min-width:220px}.badge{display:inline-block;background:#164736;color:#4beb9c;border-radius:20px;padding:5px 12px;font-size:12px}.video{background:linear-gradient(130deg,#132b48,#0e5b54 55%,#19293e);border-radius:12px;min-height:265px;display:grid;place-items:center;text-align:center}.video b{font-size:50px}.field{width:100%;padding:12px;border-radius:9px;background:#0c2b3d;border:1px solid #376276;color:white;margin:7px 0 15px}.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 22px}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#123c3b;color:#9af3c1;margin:12px 0}.thread{padding:15px;border:1px solid #285065;border-radius:12px;margin:10px 0}label{display:block;margin-top:10px}.stat{font-size:32px;font-weight:800}.mobilebar{display:none}@media(max-width:900px){aside{position:static;width:auto;padding:14px}.brand{margin:0 0 10px}.nav{display:inline-block;width:auto;padding:10px;font-size:13px}main{margin:0;padding:17px}.kpi,.wide,.side,.half{grid-column:span 12}.top{flex-wrap:wrap}.donut{width:190px;height:190px}.hole{width:115px;height:115px}}
-button,select{touch-action:manipulation}#playToggle,#cancelAdButton{min-height:48px;margin:8px 4px}button:disabled{opacity:.55;cursor:not-allowed}progress{height:14px;margin:8px 0 12px} .statusline{font-size:13px;color:#a5b7c3}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.actions button{min-height:44px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:12px 8px;border-bottom:1px solid #285065;white-space:nowrap}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd34b;outline-offset:2px} .notice[hidden]{display:none} @media(max-width:600px){.card{padding:16px}.nav{min-height:44px}.top h1{font-size:26px}.grid{gap:12px}} </style></head><body><aside><div class="brand"><strong>📈 Adquity</strong><br><small>Watch Ads. Invest. Grow.</small></div><nav id="nav"></nav><p class="muted" style="padding:15px;font-size:12px">DEMO MODE · Simulated balances and companies. No actual ads, shares, or payments.</p></aside><main><div class="top"><div><h1 id="title">Dashboard</h1><small id="subtitle">Your advertising-funded investment overview</small></div><div class="pill">● <span class="positive">Demo account</span> · Prototype 2.0</div></div><div id="content"></div></main><script>
+button,select{touch-action:manipulation}#playToggle,#cancelAdButton{min-height:48px;margin:8px 4px}button:disabled{opacity:.55;cursor:not-allowed}progress{height:14px;margin:8px 0 12px} .statusline{font-size:13px;color:#a5b7c3}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.actions button{min-height:44px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:12px 8px;border-bottom:1px solid #285065;white-space:nowrap}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd34b;outline-offset:2px} .notice[hidden]{display:none} @media(max-width:600px){.card{padding:16px}.nav{min-height:44px}.top h1{font-size:26px}.grid{gap:12px}} 
+[hidden]{display:none!important} #stableAdPanel{min-width:0} .adViewport{position:relative;aspect-ratio:16/9;width:100%;max-width:640px;background:#071a29;border-radius:12px;overflow:hidden;display:grid;place-items:center} .adViewport video{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none} #videoPlaceholder{font-size:48px;color:#a5b7c3;pointer-events:none} .adControls{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:stretch} .adControls button,#stableAdPanel select,#unfinishedButton,#switchPrompt button{min-height:48px;touch-action:manipulation;position:relative} .adControls button{margin:0!important;flex:1 1 140px} #adcount{min-height:1.6em} #admsg{min-height:1.5em;overflow-wrap:anywhere} #catalogStatus{min-height:1.5em} #stableAdPanel select{font-size:16px} @media(max-width:600px){.adControls{display:grid;grid-template-columns:1fr 1fr}.adControls #startAdButton{grid-column:1/-1}.adControls button{padding:12px 8px} #stableAdPanel .adViewport{max-width:none}} 
+</style></head><body><aside><div class="brand"><strong>📈 Adquity</strong><br><small>Watch Ads. Invest. Grow.</small></div><nav id="nav"></nav><p class="muted" style="padding:15px;font-size:12px">DEMO MODE · Simulated balances and companies. No actual ads, shares, or payments.</p></aside><main><div class="top"><div><h1 id="title">Dashboard</h1><small id="subtitle">Your advertising-funded investment overview</small></div><div class="pill">● <span class="positive">Demo account</span> · Prototype 2.0.1</div></div><div id="content"></div></main><script>
 const companies=[['Apple','AAPL',28.2],['Microsoft','MSFT',18.6],['Amazon','AMZN',15.1],['NVIDIA','NVDA',12.4],['Tesla','TSLA',8.9],['Other','—',16.8]];
 const screens=['Dashboard','Watch Ads & Invest','My Portfolio','Companies','Community','Account Settings','Advertiser Portal','Administration'];
 let advertiserBalances=[];
@@ -22,9 +24,8 @@ function selectCampaign(id) {
   const dropdown = $("#campaignSelect");
   if(dropdown) dropdown.value=selectedCampaignId;
   if(!canCancel || cancelRequested || id===selectedCampaignId) return;
-  if(!confirm("Switch campaigns? The current advertisement will be cancelled without a reward.")) return;
-  pendingCampaignId=id;
-  window.requestAdCancellation();
+  switchChoice=id;
+  $("#switchPrompt").hidden=false;
   return;
  }
  adMessage="";
@@ -40,7 +41,7 @@ function selectCampaign(id) {
  adDuration = Number(selected.duration_seconds);
  adRewardCents = Number(selected.reward_cents);
 
- render();
+ updateAdPanel();
 }
 
 function escapeHtml(value) {
@@ -70,67 +71,42 @@ function campaignOptions() {
  ).join("");
 }
 function campaignAdPanel() {
- const c = getSelectedCampaign();
- const duration = rewardBusy
-  ? adDuration : Number(c?.duration_seconds || 30);
- const reward = rewardBusy
-  ? adRewardCents : Number(c?.reward_cents || 0);
-
- return `
- <h2>Watch a Demo Ad</h2>
-
- <label for="campaignSelect">
- Choose an advertising campaign
- </label>
-
- <select id="campaignSelect" class="field"
- onchange="selectCampaign(this.value)"
- ${!campaignCatalogReady || recoveryBusy || (rewardBusy && (!canCancel || cancelRequested)) ? 'disabled' : ''}>
- ${campaignOptions()}
- </select>
-
- <p class="muted">
- ${escapeHtml(campaignCatalogNote)}
- </p>
-
- <div class="video">
- <div>
- ${rewardBusy ? `<video id="demoPlayer" playsinline preload="auto" style="width:100%;max-width:640px" disablepictureinpicture disableremoteplayback></video><button class="secondary" id="playToggle" type="button" disabled>Loading video…</button>` : `<b>▶</b>`}
- <h2>${escapeHtml(c?.title || "Sample advertisement")}</h2>
- <p>${escapeHtml(c?.description || "")}</p>
- <small>
- Simulated ad · ${duration} seconds ·
- Reward ${fmt(reward / 100)}
- </small>
- </div>
- </div>
-
- <p class="muted">
- No actual advertising revenue is generated.
- ${c && !c.media_url ? "This campaign has no video assigned." : ""}
- </p>
-
- <button class="primary" onclick="completeAd()"
- ${!rewardReady || rewardBusy || recoveryBusy || recoveryNeeded || !campaignCatalogReady || !c || !c.media_url
- ? 'disabled' : ''}>
- ${watchNext ? "Watch Next" : "Start Demo Ad"} (+${fmt(reward / 100)})
- </button>
-
- ${rewardBusy ? `<button class="secondary" id="cancelAdButton" onclick="requestAdCancellation()" ${canCancel && !cancelRequested ? '' : 'disabled'}>Cancel Advertisement</button>` : ''}
- ${recoveryNeeded ? `<p class="muted">An unfinished session may exist, including in another tab. Cancel it to start again.</p><button class="secondary" onclick="recoverAdSession()" ${recoveryBusy ? 'disabled' : ''}>Cancel unfinished session</button>` : ''}
- <div id="adprogress" ${rewardBusy ? '' : 'hidden'}>
- <p id="adcount" role="status">
- ${escapeHtml(adPhase)}
- </p>
- <progress id="adbar" max="${duration}"
- value="${Math.max(0, duration - adSeconds)}"
- style="width:100%;accent-color:#06bd64">
- </progress>
- </div>
-
- <div id="admsg" role="status">${escapeHtml(adMessage)}</div>
- <p class="muted" id="rewardstatus"></p>
- `;
+ return `<div id="stableAdPanel"><h2>Watch a Demo Ad</h2>
+ <label for="campaignSelect">Choose an advertising campaign</label>
+ <select id="campaignSelect" class="field" onchange="selectCampaign(this.value)"></select>
+ <p class="muted" id="catalogStatus"></p>
+ <div class="adViewport"><div id="videoPlaceholder" aria-hidden="true">▶</div><video id="demoPlayer" playsinline preload="none" disablepictureinpicture disableremoteplayback hidden></video></div>
+ <div class="adControls"><button class="primary" id="startAdButton" type="button" onclick="completeAd()">Start Demo Ad</button><button class="secondary" id="playToggle" type="button" disabled>Pause</button><button class="secondary" id="cancelAdButton" type="button" onclick="requestAdCancellation()" disabled>Cancel Advertisement</button></div>
+ <div id="switchPrompt" class="notice" hidden><p>Switch campaigns? The current ad will be cancelled without a reward.</p><div class="actions"><button type="button" class="primary" onclick="confirmCampaignSwitch()">Switch campaign</button><button type="button" class="secondary" onclick="dismissCampaignSwitch()">Keep watching</button></div></div>
+ <h3 id="adTitle"></h3><p id="adDescription"></p><small id="adDetails"></small>
+ <p class="muted" id="mediaNote"></p>
+ <div id="unfinishedPanel" hidden><p class="muted">An unfinished session may exist, including in another tab.</p><button id="unfinishedButton" class="secondary" type="button" onclick="recoverAdSession()">Cancel unfinished session</button></div>
+ <div id="adprogress"><p id="adcount" role="status"></p><progress id="adbar" max="30" value="0" style="width:100%;accent-color:#06bd64"></progress></div>
+ <div id="admsg" role="status"></div><p class="muted" id="rewardstatus"></p></div>`;
+}
+let switchChoice='';
+function dismissCampaignSwitch(){switchChoice='';const p=$('#switchPrompt');if(p)p.hidden=true;}
+function confirmCampaignSwitch(){if(!switchChoice||!rewardBusy||!canCancel||cancelRequested){dismissCampaignSwitch();return;}pendingCampaignId=switchChoice;dismissCampaignSwitch();window.requestAdCancellation();}
+function updateAdPanel(){
+ const panel=$('#stableAdPanel');if(!panel)return;
+ const c=getSelectedCampaign(), duration=rewardBusy?adDuration:Number(c?.duration_seconds||30), reward=rewardBusy?adRewardCents:Number(c?.reward_cents||0);
+ const text=(id,value)=>{const e=document.getElementById(id);if(e&&e.textContent!==value)e.textContent=value;};
+ const select=$('#campaignSelect'), options=campaignOptions();
+ if(select.dataset.options!==options){select.innerHTML=options;select.dataset.options=options;}
+ if(select.value!==selectedCampaignId)select.value=selectedCampaignId;
+ select.disabled=!campaignCatalogReady||recoveryBusy||(rewardBusy&&(!canCancel||cancelRequested));
+ const start=$('#startAdButton');start.disabled=!rewardReady||rewardBusy||recoveryBusy||recoveryNeeded||!campaignCatalogReady||!c||!c.media_url;
+ text('startAdButton',(watchNext?'Watch Next':'Start Demo Ad')+' (+'+fmt(reward/100)+')');
+ const video=$('#demoPlayer'), toggle=$('#playToggle'), cancel=$('#cancelAdButton');
+ video.hidden=!rewardBusy;$('#videoPlaceholder').hidden=rewardBusy;
+ if(!rewardBusy){toggle.disabled=true;toggle.onclick=null;text('playToggle','Pause');dismissCampaignSwitch();}
+ else if(!video.getAttribute('src')){toggle.disabled=true;text('playToggle','Loading video…');}
+ cancel.disabled=!rewardBusy||!canCancel||cancelRequested;text('cancelAdButton',cancelRequested&&rewardBusy?'Cancelling…':'Cancel Advertisement');
+ $('#unfinishedPanel').hidden=!recoveryNeeded;$('#unfinishedButton').disabled=recoveryBusy;
+ text('catalogStatus',campaignCatalogNote);text('adTitle',c?.title||'Sample advertisement');text('adDescription',c?.description||'');text('adDetails',`Simulated ad · ${duration} seconds · Reward ${fmt(reward/100)}`);
+ text('mediaNote','No actual advertising revenue is generated.'+(c&&!c.media_url?' This campaign has no video assigned.':''));
+ text('adcount',rewardBusy?adPhase:'Ready when you are.');const bar=$('#adbar');bar.max=duration;bar.value=rewardBusy?Math.max(0,duration-adSeconds):0;
+ text('admsg',adMessage);text('rewardstatus',rewardNote);
 }
 let watchNext=false, cancelRequested=false, canCancel=false, recoveryNeeded=false, recoveryBusy=false;
 let adMessage="", pendingCampaignId="";
@@ -162,6 +138,7 @@ function watchCompany(n){const c=availableCampaigns.find(x=>x.advertiser_name===
 function companyPage(){const list=companies.slice(0,5);const c=list.find(x=>x[0]===companyChoice);return '<div class="grid">'+card('<h2>Participating companies</h2><p class="muted">Unofficial demonstration campaigns; no endorsement implied.</p>'+list.map(x=>row(x[0]+' ('+x[1]+')'+(localPrefs.follows.includes(x[0])?' · Following':''),`<button class="secondary" onclick="chooseCompany('${x[0]}')">Details</button>`)).join(''),'half')+card(c?'<h2>'+c[0]+' ('+c[1]+')</h2><p>Demo campaign rewards: '+(rewardReady?fmt(Number(advertiserBalances.find(b=>b.advertiser===c[0])?.total_cents||0)/100):'—')+'</p><p>Available campaigns: '+availableCampaigns.filter(x=>x.advertiser_name===c[0]).length+'</p><div class="actions"><button class="secondary" '+(!accountScope?'disabled':'')+' onclick="toggleFollow(\''+c[0]+'\')">'+(localPrefs.follows.includes(c[0])?'Unfollow':'Follow')+'</button><button class="primary" '+(!availableCampaigns.some(x=>x.advertiser_name===c[0])?'disabled':'')+' onclick="watchCompany(\''+c[0]+'\')">Watch campaign</button></div><small>Following is saved on this device only. No live market data.</small>':'<h2>Company details</h2><p>Select a company to view its campaign and your rewards.</p>','half')+'</div>'}
 function watch() {
  return `<div class="grid">
+ ${card(campaignAdPanel(),'full')}
 
  ${card(`
  <h2>Simulated Ad Earnings</h2>
@@ -174,7 +151,6 @@ function watch() {
  <p>90% of attributable advertiser revenue is proposed for investments in that advertiser; 10% is retained by Adquity. Real implementation requires legal approval.</p>
  `,'half')}
 
- ${card(campaignAdPanel(),'wide')}
 
  ${balanceCard()}
 
@@ -200,7 +176,14 @@ function administration(){return '<div class="grid">'+card('<h2>Administration p
 const STORAGE_KEY='adquity-demo-v2';
 function saveDemo(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({page,campaign}))}catch(e){}}
 function loadDemo(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!d||typeof d!=='object')return;if(screens.includes(d.page))page=d.page;if(typeof d.campaign==='boolean')campaign=d.campaign}catch(e){}}
-function render(){let body=({'Dashboard':dashboard,'Watch Ads & Invest':watch,'My Portfolio':portfolio,'Companies':companyPage,'Administration':administration,'Community':community,'Account Settings':account,'Advertiser Portal':advertiser})[page]();$('#content').innerHTML=body;const rs=$('#rewardstatus');if(rs)rs.textContent=rewardNote;const bs=$('#balance-status');if(bs)bs.textContent=rewardNote}loadDemo();nav(page);
+function render(){let body=({'Dashboard':dashboard,'Watch Ads & Invest':watch,'My Portfolio':portfolio,'Companies':companyPage,'Administration':administration,'Community':community,'Account Settings':account,'Advertiser Portal':advertiser})[page]();const root=$('#content');const existing=$('#stableAdPanel');
+ if(page==='Watch Ads & Invest'&&existing){
+  const template=document.createElement('template');template.innerHTML=body;
+  const oldGrid=existing.closest('.grid'), newGrid=template.content.querySelector('.grid');
+  const oldCards=Array.from(oldGrid.children), newCards=Array.from(newGrid.children);
+  oldCards.forEach((node,i)=>{if(!node.contains(existing)&&newCards[i]&&node.outerHTML!==newCards[i].outerHTML)node.replaceWith(newCards[i]);});
+ }else{root.innerHTML=body;}
+ updateAdPanel();const rs=$('#rewardstatus');if(rs)rs.textContent=rewardNote;const bs=$('#balance-status');if(bs)bs.textContent=rewardNote}loadDemo();nav(page);
 </script>
 <style>
 .authbox{margin-bottom:18px}.authbox input{display:block;width:100%;max-width:420px;margin:9px 0;padding:12px;border-radius:9px;border:1px solid #366071;background:#071a29;color:white}.authbox button{margin:6px 8px 6px 0}.authmsg{color:#c5d9e3;overflow-wrap:anywhere}.authlabel{font-weight:700;color:#42e38d}
@@ -337,7 +320,7 @@ recoveryNotice.className='notice';
 recoveryNotice.setAttribute('role','status');
 recoveryNotice.setAttribute('aria-live','polite');
 recoveryNotice.hidden=true;
-content.before(recoveryNotice);
+content.after(recoveryNotice);
 function showRewardRecoveryNotice(text){
  recoveryNotice.textContent=text;
  recoveryNotice.hidden=!text;
@@ -355,7 +338,7 @@ window.addEventListener('online',()=>{
 });
 window.requestAdCancellation=function(){
  if(!rewardBusy || !canCancel || cancelRequested)return;
- cancelRequested=true;
+ cancelRequested=true;dismissCampaignSwitch();
  const video=$("#demoPlayer"); if(video)video.pause();
  const button=$("#cancelAdButton");if(button){button.disabled=true;button.textContent="Cancelling…";}
   const dropdown=$("#campaignSelect");if(dropdown)dropdown.disabled=true;
@@ -537,7 +520,7 @@ window.recordDemoReward = async function() {
         adSeconds = Math.max(0, Math.ceil(duration - watchedSeconds));
         adPhase = video.paused && !video.ended ? "Paused — tap Resume to continue" : `Demo playback: ${adSeconds} seconds remaining`;
         const count = $("#adcount"), bar = $("#adbar");
-        if(count) count.textContent = adPhase;
+        if(count && count.textContent!==adPhase) count.textContent = adPhase;
         if(bar) bar.value = Math.min(duration, watchedSeconds);
         if(video.ended) {
           if(watchedSeconds < duration - 0.5) throw new Error("Insufficient playback time.");
