@@ -43,7 +43,7 @@ function escapeHtml(value) {
 }
 function campaignOptions() {
  if (!campaignCatalogReady) {
-  return '<option value="">Loading campaigns...</option>';
+  return `<option value="">${escapeHtml(campaignCatalogNote)}</option>`;
  }
 
  if (!availableCampaigns.length) {
@@ -130,7 +130,7 @@ function chart(){return `<div class="chartrow"><div class="donut"><div class="ho
 function balanceCard(){
  const title='<h2>Demo Rewards by Advertiser</h2>';
  if(!rewardReady)return card(title+'<p class="muted" id="balance-status"></p>');
- return card(title+companies.slice(0,5).map(c=>{const b=advertiserBalances.find(r=>r.advertiser===c[0]);return row(c[0]+' ('+c[1]+') · '+(b?.completed_ads||0)+' completed ads',fmt((b?.total_cents||0)/100))}).join('')+'<p class="muted">Simulated pending rewards only. No shares have been purchased.</p>');
+ return card(title+Array.from(new Set([...companies.slice(0,5).map(c=>c[0]),...advertiserBalances.map(b=>b.advertiser)])).map(name=>{const b=advertiserBalances.find(r=>r.advertiser===name);const ticker=companies.find(c=>c[0]===name)?.[1];return row(escapeHtml(name)+(ticker?' ('+ticker+')':'')+' · '+Number(b?.completed_ads||0)+' completed ads',fmt(Number(b?.total_cents||0)/100))}).join('')+'<p class="muted">Simulated pending rewards only. No shares have been purchased.</p>');
 }
 function dashboard(){return `<div class="grid">${card('Portfolio Value<b>$248.73</b><span class="positive">▲ +$18.42 (+8.01%)</span>','kpi')}${card(`Ad Earnings (Total)<b>${fmt(earnings)}</b><small>Account demo earnings</small>`,'kpi')}${card(`Pending Rewards<b>${fmt(pending)}</b><small>Not yet invested</small>`,'kpi')}${card('<button class="primary" onclick="nav(\'Watch Ads & Invest\')">▶ Watch Ads & Invest</button><p>Earn a simulated investment reward by viewing an ad.</p>','kpi')}${balanceCard()}${card('<h2>My Portfolio</h2>'+chart(),'wide')}${card('<h2>Investment Performance</h2><p class="positive stat">+8.01%</p><p>Illustrative return, not a forecast.</p><div class="notice">Prices update every 15 minutes in the planned product. This demo uses static values.</div>','side')}${card('<h2>My Holdings</h2>'+companies.slice(0,5).map(c=>row(c[0]+' ('+c[1]+')',fmt(248.73*c[2]/100))).join(''),'wide')}${card('<h2>Community</h2><p>Explore aggregate company allocations and official discussions.</p><button class="secondary" onclick="nav(\'Community\')">Open Community →</button>','side')}</div>`}
 function watch() {
@@ -171,7 +171,7 @@ function createCampaign(){const n=$('#campaignname').value.trim(),b=Number($('#b
 const STORAGE_KEY='adquity-demo-v2';
 function saveDemo(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({page,campaign}))}catch(e){}}
 function loadDemo(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!d||typeof d!=='object')return;if(screens.includes(d.page))page=d.page;if(typeof d.campaign==='boolean')campaign=d.campaign}catch(e){}}
-function render(){let body=({'Dashboard':dashboard,'Watch Ads & Invest':watch,'My Portfolio':dashboard,'Companies':()=>`<div class="grid">${card('<h2>Participating Companies</h2>'+companies.slice(0,5).map(c=>row(c[0]+' ('+c[1]+')',`<button class="secondary" onclick="nav('Watch Ads & Invest')">Watch ads →</button>`)).join(''))}</div>`,'Community':community,'Account Settings':account,'Advertiser Portal':advertiser})[page]();$('#content').innerHTML=body;const rs=$('#rewardstatus');if(rs)rs.textContent=rewardNote;const ac=$('#adco');if(ac&&adAdvertiser)ac.value=adAdvertiser;const bs=$('#balance-status');if(bs)bs.textContent=rewardNote}loadDemo();nav(page);
+function render(){let body=({'Dashboard':dashboard,'Watch Ads & Invest':watch,'My Portfolio':dashboard,'Companies':()=>`<div class="grid">${card('<h2>Participating Companies</h2>'+companies.slice(0,5).map(c=>row(c[0]+' ('+c[1]+')',`<button class="secondary" onclick="nav('Watch Ads & Invest')">Watch ads →</button>`)).join(''))}</div>`,'Community':community,'Account Settings':account,'Advertiser Portal':advertiser})[page]();$('#content').innerHTML=body;const rs=$('#rewardstatus');if(rs)rs.textContent=rewardNote;const bs=$('#balance-status');if(bs)bs.textContent=rewardNote}loadDemo();nav(page);
 </script>
 <style>
 .authbox{margin-bottom:18px}.authbox input{display:block;width:100%;max-width:420px;margin:9px 0;padding:12px;border-radius:9px;border:1px solid #366071;background:#071a29;color:white}.authbox button{margin:6px 8px 6px 0}.authmsg{color:#c5d9e3;overflow-wrap:anywhere}.authlabel{font-weight:700;color:#42e38d}
@@ -182,7 +182,7 @@ const SUPABASE_PUBLISHABLE_KEY="sb_publishable_fBbuqm2hmyAqWnIvC-eODQ_1Lme0AT-";
 let client=null, currentUser=null, loading=true;
 const authStatus=document.createElement('div');
 authStatus.className='card authbox';
-authStatus.innerHTML=`<h2>Adquity Account</h2><div id="authstate">Connecting securely…</div><div id="authcontrols"></div><p id="authmessage" class="authmsg" role="status"></p><small>Account sign-in is real. Demo ad rewards are saved to your account. Portfolio values remain illustrative; campaign data stays on this device.</small>`;
+authStatus.innerHTML=`<h2>Adquity Account</h2><div id="authstate">Connecting securely…</div><div id="authcontrols"></div><p id="authmessage" class="authmsg" role="status"></p><small>Account sign-in is real. Demo ad rewards are saved to your account. Portfolio values remain illustrative; advertiser portal demo drafts stay on this device.</small>`;
 const content=document.getElementById('content');
 function mountAuth(){
  if(!document.getElementById('authstate')) content.prepend(authStatus);
@@ -250,11 +250,14 @@ function show(){
  c.append(email,pass,signup,login);
 }
 let catalogVersion = 0;
+let catalogUserId = null;
 
 async function loadCampaignCatalog() {
  const version = ++catalogVersion;
  const uid = currentUser?.id;
 
+ const previousSelection = uid && catalogUserId === uid ? selectedCampaignId : "";
+ catalogUserId = uid || null;
  availableCampaigns = [];
  selectedCampaignId = "";
  campaignCatalogReady = false;
@@ -279,12 +282,10 @@ async function loadCampaignCatalog() {
 
   availableCampaigns = data || [];
   campaignCatalogReady = true;
-  console.log("Campaigns loaded:", availableCampaigns.length);
-  document.querySelector("#subtitle").textContent =
- "Available demo campaigns: " + availableCampaigns.length;
 
-  selectedCampaignId =
-   availableCampaigns[0]?.campaign_id || "";
+
+  selectedCampaignId = availableCampaigns.some(c => c.campaign_id === previousSelection)
+   ? previousSelection : (availableCampaigns[0]?.campaign_id || "");
 
   campaignCatalogNote = availableCampaigns.length
    ? "Available campaigns loaded."
@@ -302,12 +303,7 @@ async function loadCampaignCatalog() {
 let rewardVersion=0;
 async function syncRewards(){
  const version=++rewardVersion, uid=currentUser?.id;
- loadCampaignCatalog().then(() => {
-  if (version === rewardVersion &&
-      page === "Watch Ads & Invest") {
-   render();
-  }
- });
+ const catalogTask = loadCampaignCatalog();
  rewardReady=false; rewardBusy=false; watched=0; earnings=0; pending=0; advertiserBalances=[];
  rewardNote=uid?'Loading account rewards…':'Sign in to save demo rewards.';
  if(page!=='Account Settings')render();
@@ -321,8 +317,11 @@ async function syncRewards(){
    balances.push(...data); count+=data.reduce((sum,r)=>sum+Number(r.completed_ads),0); cents+=data.reduce((sum,r)=>sum+Number(r.total_cents),0);
    if(data.length<500)break; offset+=data.length;
   }
+  await catalogTask;
+  if(version!==rewardVersion)return;
   advertiserBalances=balances; watched=count; earnings=pending=cents/100; rewardReady=true; rewardNote='Demo rewards saved to your account.';
  }catch(e){if(version!==rewardVersion)return;rewardNote='Could not load rewards: '; rewardNote += String(e.message || e) + '. Refresh to retry.';}
+ await catalogTask;
  if(version===rewardVersion&&page!=='Account Settings')render();
 }
 async function startSelectedCampaign(c) {
@@ -355,8 +354,8 @@ window.recordDemoReward = async function() {
   const uid = currentUser.id;
   const version = rewardVersion;
   const advertiser = c.advertiser_name;
-  const duration = Number(c.duration_seconds);
-  const reward = Number(c.reward_cents);
+  let duration = Number(c.duration_seconds);
+  let reward = Number(c.reward_cents);
 
   adAdvertiser = advertiser;
   adDuration = duration;
@@ -373,8 +372,19 @@ window.recordDemoReward = async function() {
     if (version !== rewardVersion ||
         currentUser?.id !== uid) return;
 
-    const deadline =
-      performance.now() + duration * 1000 + 500;
+    const {data: session, error: sessionError} = await client
+      .from("ad_viewing_sessions")
+      .select("campaign_id,advertiser,required_duration_seconds,expected_reward_cents")
+      .eq("id", sessionId).eq("user_id", uid).single();
+    if (version !== rewardVersion || currentUser?.id !== uid) return;
+    if (sessionError) throw sessionError;
+    if (session.campaign_id !== c.campaign_id || session.advertiser !== advertiser)
+      throw new Error("Session campaign mismatch");
+    duration = Number(session.required_duration_seconds);
+    reward = Number(session.expected_reward_cents);
+    adDuration = duration; adRewardCents = reward; adSeconds = duration;
+    render();
+    const deadline = performance.now() + duration * 1000 + 500;
 
     while (true) {
       if (version !== rewardVersion ||
@@ -459,7 +469,7 @@ try{
  const {data,error}=await client.auth.getSession();
  if(error)throw error;
  currentUser=data.session?.user||null;
- client.auth.onAuthStateChange((_event,session)=>{const previous=currentUser?.id;currentUser=session?.user||null;if(previous!==currentUser?.id){setTimeout(syncRewards,0);rewardVersion++;adAdvertiser="";adSeconds=0;adPhase="";rewardReady=false;rewardBusy=false;watched=0;earnings=0;pending=0;advertiserBalances=[];rewardNote='Loading account rewards…';if(page!=='Account Settings')render();}if(document.getElementById('title').textContent==='Account Settings')show()});
+ client.auth.onAuthStateChange((_event,session)=>{const previous=currentUser?.id;currentUser=session?.user||null;if(previous!==currentUser?.id){setTimeout(syncRewards,0);rewardVersion++;catalogVersion++;catalogUserId=null;availableCampaigns=[];selectedCampaignId="";campaignCatalogReady=false;campaignCatalogNote=currentUser?"Loading available campaigns...":"Sign in to load available campaigns.";adAdvertiser="";adSeconds=0;adPhase="";rewardReady=false;rewardBusy=false;watched=0;earnings=0;pending=0;advertiserBalances=[];rewardNote='Loading account rewards…';if(page!=='Account Settings')render();}if(document.getElementById('title').textContent==='Account Settings')show()});
  loading=false;
  await syncRewards();
 }catch(e){loading=false;rewardNote="Account service unavailable. Refresh to retry.";if(page!=="Account Settings")render();const oldShow=show;show=function(){oldShow();message('Account service could not load. Your demo still works. Refresh and try again.')} }
