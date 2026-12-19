@@ -17,7 +17,8 @@ function getSelectedCampaign() {
 }
 
 function selectCampaign(id) {
- if (rewardBusy) return;
+ if (rewardBusy || recoveryBusy) return;
+ adMessage="";
 
  const selected = availableCampaigns.find(
   c => c.campaign_id === id
@@ -75,7 +76,7 @@ function campaignAdPanel() {
 
  <select id="campaignSelect" class="field"
  onchange="selectCampaign(this.value)"
- ${!campaignCatalogReady || rewardBusy ? 'disabled' : ''}>
+ ${!campaignCatalogReady || rewardBusy || recoveryBusy ? 'disabled' : ''}>
  ${campaignOptions()}
  </select>
 
@@ -101,11 +102,13 @@ function campaignAdPanel() {
  </p>
 
  <button class="primary" onclick="completeAd()"
- ${!rewardReady || rewardBusy || !campaignCatalogReady || !c || !c.media_url
+ ${!rewardReady || rewardBusy || recoveryBusy || recoveryNeeded || !campaignCatalogReady || !c || !c.media_url
  ? 'disabled' : ''}>
  ${watchNext ? "Watch Next" : "Start Demo Ad"} (+${fmt(reward / 100)})
  </button>
 
+ ${rewardBusy ? `<button class="secondary" id="cancelAdButton" onclick="requestAdCancellation()" ${canCancel && !cancelRequested ? '' : 'disabled'}>Cancel Advertisement</button>` : ''}
+ ${recoveryNeeded ? `<p class="muted">An unfinished session may exist, including in another tab. Cancel it to start again.</p><button class="secondary" onclick="recoverAdSession()" ${recoveryBusy ? 'disabled' : ''}>Cancel unfinished session</button>` : ''}
  <div id="adprogress" ${rewardBusy ? '' : 'hidden'}>
  <p id="adcount" role="status">
  ${escapeHtml(adPhase)}
@@ -116,11 +119,12 @@ function campaignAdPanel() {
  </progress>
  </div>
 
- <div id="admsg" role="status"></div>
+ <div id="admsg" role="status">${escapeHtml(adMessage)}</div>
  <p class="muted" id="rewardstatus"></p>
  `;
 }
-let watchNext=false;
+let watchNext=false, cancelRequested=false, canCancel=false, recoveryNeeded=false, recoveryBusy=false;
+let adMessage="";
 
 let adSeconds=0, adAdvertiser="", adPhase="";
 let rewardReady=false, rewardBusy=false, rewardNote="Sign in to save demo rewards.";
@@ -128,7 +132,7 @@ let page='Dashboard', watched=0, earnings=0, pending=0, demoBudget=25000, campai
 const $=s=>document.querySelector(s); const fmt=n=>'$'+n.toFixed(2);
 function card(inner,cls='full'){return `<section class="card ${cls}">${inner}</section>`}
 function row(a,b){return `<div class="row"><span>${a}</span><strong>${b}</strong></div>`}
-function nav(p){page=p;saveDemo();document.querySelector('#nav').innerHTML=screens.map(s=>`<button class="nav ${s===p?'active':''}" onclick="nav('${s}')">${({'Dashboard':'▣','Watch Ads & Invest':'▶','My Portfolio':'◉','Companies':'▥','Community':'♧','Account Settings':'⚙','Advertiser Portal':'▤'})[s]} &nbsp; ${s}</button>`).join('');$('#title').textContent=p;$('#subtitle').textContent=({'Dashboard':'Your advertising-funded investment overview','Watch Ads & Invest':'Choose an advertiser and complete a qualifying demo ad','Community':'Community trends and administrator-approved discussions','Advertiser Portal':'Create and monitor advertising campaigns — demo only'})[p]||'Adquity interactive prototype';render()}
+function nav(p){if(rewardBusy && p!==page){alert("Cancel or finish the advertisement before leaving this page.");return;} if(rewardBusy && p===page)return;page=p;saveDemo();document.querySelector('#nav').innerHTML=screens.map(s=>`<button class="nav ${s===p?'active':''}" onclick="nav('${s}')">${({'Dashboard':'▣','Watch Ads & Invest':'▶','My Portfolio':'◉','Companies':'▥','Community':'♧','Account Settings':'⚙','Advertiser Portal':'▤'})[s]} &nbsp; ${s}</button>`).join('');$('#title').textContent=p;$('#subtitle').textContent=({'Dashboard':'Your advertising-funded investment overview','Watch Ads & Invest':'Choose an advertiser and complete a qualifying demo ad','Community':'Community trends and administrator-approved discussions','Advertiser Portal':'Create and monitor advertising campaigns — demo only'})[p]||'Adquity interactive prototype';render()}
 function chart(){return `<div class="chartrow"><div class="donut"><div class="hole">${page==='Community'?'Community<br>allocation':'$248.73<br><small>Total value</small>'}</div></div><div class="legend">${companies.map(c=>row(`${c[0]} (${c[1]})`,c[2]+'%')).join('')}</div></div>`}
 function balanceCard(){
  const title='<h2>Demo Rewards by Advertiser</h2>';
@@ -304,9 +308,31 @@ async function loadCampaignCatalog() {
  }
 }
 let rewardVersion=0;
+window.requestAdCancellation=function(){
+ if(!rewardBusy || !canCancel || cancelRequested)return;
+ cancelRequested=true;
+ const video=$("#demoPlayer"); if(video)video.pause();
+ const button=$("#cancelAdButton");if(button)button.disabled=true;
+ const count=$("#adcount");if(count)count.textContent="Cancelling advertisement…";
+};
+window.recoverAdSession=async function(){
+ if(!currentUser || rewardBusy || recoveryBusy || !recoveryNeeded)return;
+ if(!confirm("Cancel your unfinished advertisement? This may stop playback in another tab. No reward will be issued for a cancelled session."))return;
+ const uid=currentUser.id, version=rewardVersion;
+ recoveryBusy=true;render();
+ try{
+  const {error}=await client.rpc("cancel_active_ad_session");
+  if(version!==rewardVersion || currentUser?.id!==uid)return;
+  if(error)throw error;
+  recoveryNeeded=false; recoveryBusy=false;
+  adMessage="Unfinished session cleared. You may start another advertisement.";
+  await syncRewards();
+ }catch(e){if(version!==rewardVersion || currentUser?.id!==uid)return;recoveryBusy=false;rewardNote="Cancellation failed: "+String(e.message||e);render();}
+};
 async function syncRewards(){
  const version=++rewardVersion, uid=currentUser?.id;
  const catalogTask = loadCampaignCatalog();
+ recoveryBusy=false;
  rewardReady=false; rewardBusy=false; watched=0; earnings=0; pending=0; advertiserBalances=[];
  rewardNote=uid?'Loading account rewards…':'Sign in to save demo rewards.';
  if(page!=='Account Settings')render();
@@ -322,7 +348,11 @@ async function syncRewards(){
   }
   await catalogTask;
   if(version!==rewardVersion)return;
-  advertiserBalances=balances; watched=count; earnings=pending=cents/100; rewardReady=true; rewardNote='Demo rewards saved to your account.';
+  const {data: activeSessions,error: activeError}=await client.from("ad_viewing_sessions").select("id").eq("user_id",uid).eq("status","started").limit(1);
+   if(version!==rewardVersion || currentUser?.id!==uid)return;
+   if(activeError)throw activeError;
+   recoveryNeeded=Boolean(activeSessions?.length);
+   advertiserBalances=balances; watched=count; earnings=pending=cents/100; rewardReady=true; rewardNote='Demo rewards saved to your account.';
  }catch(e){if(version!==rewardVersion)return;rewardNote='Could not load rewards: '; rewardNote += String(e.message || e) + '. Refresh to retry.';}
  await catalogTask;
  if(version===rewardVersion&&page!=='Account Settings')render();
@@ -348,7 +378,7 @@ async function startSelectedCampaign(c) {
  return data;
 }
 window.recordDemoReward = async function() {
-  if (!rewardReady || rewardBusy ||
+  if (!rewardReady || rewardBusy || recoveryBusy || recoveryNeeded ||
       !currentUser || !campaignCatalogReady) return;
 
   const c = getSelectedCampaign();
@@ -365,7 +395,9 @@ window.recordDemoReward = async function() {
   adRewardCents = reward;
   adSeconds = duration;
   adPhase = "Starting demo ad...";
-  rewardBusy = true;
+  rewardBusy = true; cancelRequested=false; canCancel=true; adMessage="";
+  let sessionId=null;
+  const checkCancel=()=>{if(cancelRequested)throw new Error("Advertisement cancelled");};
   rewardNote = "Processing demo ad session...";
   render();
 
@@ -379,16 +411,19 @@ window.recordDemoReward = async function() {
     if (signingError || !signed?.signedUrl)
       throw new Error("Campaign video could not be accessed.");
     if (page !== "Watch Ads & Invest") throw new Error("Playback interrupted.");
-    const sessionId = await startSelectedCampaign(c);
+    checkCancel();
+    sessionId = await startSelectedCampaign(c);
 
     if (version !== rewardVersion ||
         currentUser?.id !== uid) return;
 
+    checkCancel();
     const {data: session, error: sessionError} = await client
       .from("ad_viewing_sessions")
       .select("campaign_id,advertiser,required_duration_seconds,expected_reward_cents")
       .eq("id", sessionId).eq("user_id", uid).single();
     if (version !== rewardVersion || currentUser?.id !== uid) return;
+    checkCancel();
     if (sessionError) throw sessionError;
     if (session.campaign_id !== c.campaign_id || session.advertiser !== advertiser)
       throw new Error("Session campaign mismatch");
@@ -414,6 +449,7 @@ window.recordDemoReward = async function() {
       await video.play().catch(()=>{});
       while (true) {
         if (version !== rewardVersion || currentUser?.id !== uid) return;
+        checkCancel();
         if (!video.isConnected || page !== "Watch Ads & Invest") throw new Error("Playback interrupted. Refresh to retry after the session expires.");
         if (performance.now() > playbackDeadline) throw new Error("Playback session timed out.");
         if (Number.isFinite(video.duration) && Math.abs(video.duration - duration) > 0.5)
@@ -441,6 +477,9 @@ window.recordDemoReward = async function() {
     }
     if (version !== rewardVersion || currentUser?.id !== uid) return;
 
+    checkCancel();
+    canCancel=false;
+    const cancelButton=$("#cancelAdButton");if(cancelButton)cancelButton.disabled=true;
     const {error: completeError} = await client.rpc(
       "complete_ad_session",
       {p_session_id: sessionId}
@@ -462,6 +501,8 @@ window.recordDemoReward = async function() {
     if (claimError) throw claimError;
 
     watchNext = true;
+    canCancel=false;
+    adMessage="Demo reward saved: "+fmt(reward/100)+" for "+advertiser+".";
     await syncRewards();
 
     if (currentUser?.id === uid &&
@@ -481,13 +522,23 @@ window.recordDemoReward = async function() {
     if (version !== rewardVersion ||
         currentUser?.id !== uid) return;
 
-    rewardBusy = false;
-    rewardReady = false;
-    rewardNote =
-      "Reward could not be confirmed: " +
-      String(e.message || e) + ". Refresh to retry; an unfinished session may need to expire.";
+    canCancel=false;
+    const wasCancelled=cancelRequested;
+    if(wasCancelled && sessionId){
+      try{
+        const {error}=await client.rpc("cancel_active_ad_session");
+        if(error)throw error;
+      }catch(cancelError){
+        if(version!==rewardVersion || currentUser?.id!==uid)return;
+        rewardBusy=false; recoveryNeeded=true; cancelRequested=false;
+        rewardNote="Cancellation failed: "+String(cancelError.message||cancelError);render();return;
+      }
+    }
+    if(version!==rewardVersion || currentUser?.id!==uid)return;
+    rewardBusy=false;cancelRequested=false;
+    adMessage=wasCancelled ? "Advertisement cancelled. No reward issued." : "Reward could not be confirmed: "+String(e.message||e);
+    await syncRewards();
 
-    render();
   }
 };
 const originalRender=window.render;
@@ -498,7 +549,7 @@ try{
  const {data,error}=await client.auth.getSession();
  if(error)throw error;
  currentUser=data.session?.user||null;
- client.auth.onAuthStateChange((_event,session)=>{const previous=currentUser?.id;currentUser=session?.user||null;if(previous!==currentUser?.id){setTimeout(syncRewards,0);rewardVersion++;watchNext=false;catalogVersion++;catalogUserId=null;availableCampaigns=[];selectedCampaignId="";campaignCatalogReady=false;campaignCatalogNote=currentUser?"Loading available campaigns...":"Sign in to load available campaigns.";adAdvertiser="";adSeconds=0;adPhase="";rewardReady=false;rewardBusy=false;watched=0;earnings=0;pending=0;advertiserBalances=[];rewardNote='Loading account rewards…';if(page!=='Account Settings')render();}if(document.getElementById('title').textContent==='Account Settings')show()});
+ client.auth.onAuthStateChange((_event,session)=>{const previous=currentUser?.id;currentUser=session?.user||null;if(previous!==currentUser?.id){setTimeout(syncRewards,0);rewardVersion++;watchNext=false;cancelRequested=false;canCancel=false;recoveryNeeded=false;recoveryBusy=false;adMessage="";catalogVersion++;catalogUserId=null;availableCampaigns=[];selectedCampaignId="";campaignCatalogReady=false;campaignCatalogNote=currentUser?"Loading available campaigns...":"Sign in to load available campaigns.";adAdvertiser="";adSeconds=0;adPhase="";rewardReady=false;rewardBusy=false;watched=0;earnings=0;pending=0;advertiserBalances=[];rewardNote='Loading account rewards…';if(page!=='Account Settings')render();}if(document.getElementById('title').textContent==='Account Settings')show()});
  loading=false;
  await syncRewards();
 }catch(e){loading=false;rewardNote="Account service unavailable. Refresh to retry.";if(page!=="Account Settings")render();const oldShow=show;show=function(){oldShow();message('Account service could not load. Your demo still works. Refresh and try again.')} }
