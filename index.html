@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adquity — Interactive Prototype</title><style>
 :root{font-family:Inter,system-ui,Arial;background:#04111d;color:#f5f9fc}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}aside{position:fixed;width:245px;inset:0 auto 0 0;background:#061927;border-right:1px solid #1e4050;padding:24px 13px}h1{margin:0;font-size:32px}small,.muted{color:#a5b7c3}.brand{text-align:center;margin-bottom:38px}.brand strong{font-size:32px}.brand span{color:#ffd34b}.nav{display:block;width:100%;text-align:left;background:transparent;border:0;color:#dbe9ef;padding:14px 17px;border-radius:12px;margin:5px 0}.nav.active,.primary{background:linear-gradient(120deg,#00864e,#06bd64);color:white;border:1px solid #3ae58a}.nav:hover{background:#164537}main{margin-left:245px;padding:30px;max-width:1550px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px}.pill{border:1px solid #245166;border-radius:40px;padding:9px 16px;color:#c7d6e0}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}.card{background:linear-gradient(145deg,#092536,#071a29);border:1px solid #285065;border-radius:17px;padding:22px;min-width:0}.kpi{grid-column:span 3}.kpi b{font-size:30px;display:block;margin-top:12px}.wide{grid-column:span 7}.side{grid-column:span 5}.half{grid-column:span 6}.full{grid-column:span 12}.positive{color:#42e38d}.gold{color:#f8cf48}.primary{padding:13px 20px;border-radius:12px;font-weight:700}.secondary{padding:10px 15px;border-radius:10px;background:#113448;color:#fff;border:1px solid #366071}h2{font-size:22px;margin:0 0 16px}h3{margin:0 0 10px}p{line-height:1.55}.row{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #234457;padding:12px 0}.row:last-child{border:0}.donut{width:240px;height:240px;flex-shrink:0;border-radius:50%;background:conic-gradient(#24a4ff 0 28%,#30d37c 28% 47%,#ffcf3d 47% 62%,#76d92d 62% 75%,#ff5d63 75% 84%,#aa74ec 84% 100%);display:grid;place-items:center}.hole{width:142px;height:142px;background:#092536;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:800}.chartrow{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.legend{flex:1;min-width:220px}.badge{display:inline-block;background:#164736;color:#4beb9c;border-radius:20px;padding:5px 12px;font-size:12px}.video{background:linear-gradient(130deg,#132b48,#0e5b54 55%,#19293e);border-radius:12px;min-height:265px;display:grid;place-items:center;text-align:center}.video b{font-size:50px}.field{width:100%;padding:12px;border-radius:9px;background:#0c2b3d;border:1px solid #376276;color:white;margin:7px 0 15px}.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 22px}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#123c3b;color:#9af3c1;margin:12px 0}.thread{padding:15px;border:1px solid #285065;border-radius:12px;margin:10px 0}label{display:block;margin-top:10px}.stat{font-size:32px;font-weight:800}.mobilebar{display:none}@media(max-width:900px){aside{position:static;width:auto;padding:14px}.brand{margin:0 0 10px}.nav{display:inline-block;width:auto;padding:10px;font-size:13px}main{margin:0;padding:17px}.kpi,.wide,.side,.half{grid-column:span 12}.top{flex-wrap:wrap}.donut{width:190px;height:190px}.hole{width:115px;height:115px}}
-button:disabled{opacity:.55;cursor:not-allowed}progress{height:14px;margin:8px 0 12px}</style></head><body><aside><div class="brand"><strong>📈 Adquity</strong><br><small>Watch Ads. Invest. Grow.</small></div><nav id="nav"></nav><p class="muted" style="padding:15px;font-size:12px">DEMO MODE · Simulated balances and companies. No actual ads, shares, or payments.</p></aside><main><div class="top"><div><h1 id="title">Dashboard</h1><small id="subtitle">Your advertising-funded investment overview</small></div><div class="pill">● <span class="positive">Demo account</span> · Dark mode</div></div><div id="content"></div></main><script>
+button,select{touch-action:manipulation}#playToggle,#cancelAdButton{min-height:48px;margin:8px 4px}button:disabled{opacity:.55;cursor:not-allowed}progress{height:14px;margin:8px 0 12px}</style></head><body><aside><div class="brand"><strong>📈 Adquity</strong><br><small>Watch Ads. Invest. Grow.</small></div><nav id="nav"></nav><p class="muted" style="padding:15px;font-size:12px">DEMO MODE · Simulated balances and companies. No actual ads, shares, or payments.</p></aside><main><div class="top"><div><h1 id="title">Dashboard</h1><small id="subtitle">Your advertising-funded investment overview</small></div><div class="pill">● <span class="positive">Demo account</span> · Dark mode</div></div><div id="content"></div></main><script>
 const companies=[['Apple','AAPL',28.2],['Microsoft','MSFT',18.6],['Amazon','AMZN',15.1],['NVIDIA','NVDA',12.4],['Tesla','TSLA',8.9],['Other','—',16.8]];
 const screens=['Dashboard','Watch Ads & Invest','My Portfolio','Companies','Community','Account Settings','Advertiser Portal'];
 let advertiserBalances=[];
@@ -17,7 +17,16 @@ function getSelectedCampaign() {
 }
 
 function selectCampaign(id) {
- if (rewardBusy || recoveryBusy) return;
+ if (recoveryBusy) return;
+ if (rewardBusy) {
+  const dropdown = $("#campaignSelect");
+  if(dropdown) dropdown.value=selectedCampaignId;
+  if(!canCancel || cancelRequested || id===selectedCampaignId) return;
+  if(!confirm("Switch campaigns? The current advertisement will be cancelled without a reward.")) return;
+  pendingCampaignId=id;
+  window.requestAdCancellation();
+  return;
+ }
  adMessage="";
 
  const selected = availableCampaigns.find(
@@ -76,7 +85,7 @@ function campaignAdPanel() {
 
  <select id="campaignSelect" class="field"
  onchange="selectCampaign(this.value)"
- ${!campaignCatalogReady || rewardBusy || recoveryBusy ? 'disabled' : ''}>
+ ${!campaignCatalogReady || recoveryBusy || (rewardBusy && (!canCancel || cancelRequested)) ? 'disabled' : ''}>
  ${campaignOptions()}
  </select>
 
@@ -86,7 +95,7 @@ function campaignAdPanel() {
 
  <div class="video">
  <div>
- ${rewardBusy ? `<video id="demoPlayer" playsinline preload="auto" style="width:100%;max-width:640px" disablepictureinpicture disableremoteplayback></video><button class="secondary" id="playToggle" type="button">Play / Pause video</button>` : `<b>▶</b>`}
+ ${rewardBusy ? `<video id="demoPlayer" playsinline preload="auto" style="width:100%;max-width:640px" disablepictureinpicture disableremoteplayback></video><button class="secondary" id="playToggle" type="button" disabled>Loading video…</button>` : `<b>▶</b>`}
  <h2>${escapeHtml(c?.title || "Sample advertisement")}</h2>
  <p>${escapeHtml(c?.description || "")}</p>
  <small>
@@ -124,7 +133,7 @@ function campaignAdPanel() {
  `;
 }
 let watchNext=false, cancelRequested=false, canCancel=false, recoveryNeeded=false, recoveryBusy=false;
-let adMessage="";
+let adMessage="", pendingCampaignId="";
 
 let adSeconds=0, adAdvertiser="", adPhase="";
 let rewardReady=false, rewardBusy=false, rewardNote="Sign in to save demo rewards.";
@@ -312,7 +321,9 @@ window.requestAdCancellation=function(){
  if(!rewardBusy || !canCancel || cancelRequested)return;
  cancelRequested=true;
  const video=$("#demoPlayer"); if(video)video.pause();
- const button=$("#cancelAdButton");if(button)button.disabled=true;
+ const button=$("#cancelAdButton");if(button){button.disabled=true;button.textContent="Cancelling…";}
+  const dropdown=$("#campaignSelect");if(dropdown)dropdown.disabled=true;
+  const toggleControl=$("#playToggle");if(toggleControl)toggleControl.disabled=true;
  const count=$("#adcount");if(count)count.textContent="Cancelling advertisement…";
 };
 window.recoverAdSession=async function(){
@@ -395,7 +406,7 @@ window.recordDemoReward = async function() {
   adRewardCents = reward;
   adSeconds = duration;
   adPhase = "Starting demo ad...";
-  rewardBusy = true; cancelRequested=false; canCancel=true; adMessage="";
+  rewardBusy = true; cancelRequested=false; canCancel=true; adMessage=""; pendingCampaignId="";
   let sessionId=null;
   const checkCancel=()=>{if(cancelRequested)throw new Error("Advertisement cancelled");};
   rewardNote = "Processing demo ad session...";
@@ -430,7 +441,7 @@ window.recordDemoReward = async function() {
     duration = Number(session.required_duration_seconds);
     reward = Number(session.expected_reward_cents);
     adDuration = duration; adRewardCents = reward; adSeconds = duration;
-    render();
+     const progress=$("#adbar");if(progress)progress.max=duration;
     if (!Number.isInteger(duration) || duration < 30 || duration > 300) throw new Error("Invalid campaign duration.");
     const video = document.getElementById("demoPlayer");
     const toggle = document.getElementById("playToggle");
@@ -442,11 +453,20 @@ window.recordDemoReward = async function() {
     let invalid = false;
     video.addEventListener("seeking", () => { invalid = true; video.pause(); });
     video.addEventListener("ratechange", () => { if(video.playbackRate !== 1) { invalid = true; video.pause(); } });
-    toggle.onclick = () => { if(video.paused && !document.hidden) video.play().catch(()=>{ adPhase = "Unable to play video. Tap to retry."; }); else video.pause(); };
+    const updateToggle=()=>{toggle.textContent=video.paused ? "Resume" : "Pause";};
+     video.addEventListener("play",updateToggle);
+     video.addEventListener("pause",updateToggle);
+     toggle.disabled=false;updateToggle();
+     toggle.onclick = () => {
+       if(cancelRequested || !canCancel)return;
+       if(video.paused && !document.hidden) video.play().catch(()=>{updateToggle();});
+       else video.pause();
+       updateToggle();
+     };
     const hide = () => { if(document.hidden) video.pause(); };
     document.addEventListener("visibilitychange", hide);
     try {
-      await video.play().catch(()=>{});
+      video.play().catch(()=>{updateToggle();});
       while (true) {
         if (version !== rewardVersion || currentUser?.id !== uid) return;
         checkCancel();
@@ -461,7 +481,7 @@ window.recordDemoReward = async function() {
         if (!document.hidden && delta > 0) watchedSeconds += Math.min(delta, elapsed);
         lastMedia = media; lastWall = now;
         adSeconds = Math.max(0, Math.ceil(duration - watchedSeconds));
-        adPhase = video.paused && !video.ended ? "Paused — tap Play / Pause video to resume" : `Demo playback: ${adSeconds} seconds remaining`;
+        adPhase = video.paused && !video.ended ? "Paused — tap Resume to continue" : `Demo playback: ${adSeconds} seconds remaining`;
         const count = $("#adcount"), bar = $("#adbar");
         if(count) count.textContent = adPhase;
         if(bar) bar.value = Math.min(duration, watchedSeconds);
@@ -480,6 +500,9 @@ window.recordDemoReward = async function() {
     checkCancel();
     canCancel=false;
     const cancelButton=$("#cancelAdButton");if(cancelButton)cancelButton.disabled=true;
+     const dropdown=$("#campaignSelect");if(dropdown)dropdown.disabled=true;
+     const toggleControl=$("#playToggle");if(toggleControl)toggleControl.disabled=true;
+     const status=$("#adcount");if(status)status.textContent="Saving reward…";
     const {error: completeError} = await client.rpc(
       "complete_ad_session",
       {p_session_id: sessionId}
@@ -530,13 +553,15 @@ window.recordDemoReward = async function() {
         if(error)throw error;
       }catch(cancelError){
         if(version!==rewardVersion || currentUser?.id!==uid)return;
-        rewardBusy=false; recoveryNeeded=true; cancelRequested=false;
+        rewardBusy=false; recoveryNeeded=true; cancelRequested=false; pendingCampaignId="";
         rewardNote="Cancellation failed: "+String(cancelError.message||cancelError);render();return;
       }
     }
     if(version!==rewardVersion || currentUser?.id!==uid)return;
     rewardBusy=false;cancelRequested=false;
-    adMessage=wasCancelled ? "Advertisement cancelled. No reward issued." : "Reward could not be confirmed: "+String(e.message||e);
+     if(wasCancelled && pendingCampaignId){selectedCampaignId=pendingCampaignId;}
+     pendingCampaignId="";
+     adMessage=wasCancelled ? "Advertisement cancelled. No reward issued." : "Reward could not be confirmed: "+String(e.message||e);
     await syncRewards();
 
   }
@@ -549,7 +574,7 @@ try{
  const {data,error}=await client.auth.getSession();
  if(error)throw error;
  currentUser=data.session?.user||null;
- client.auth.onAuthStateChange((_event,session)=>{const previous=currentUser?.id;currentUser=session?.user||null;if(previous!==currentUser?.id){setTimeout(syncRewards,0);rewardVersion++;watchNext=false;cancelRequested=false;canCancel=false;recoveryNeeded=false;recoveryBusy=false;adMessage="";catalogVersion++;catalogUserId=null;availableCampaigns=[];selectedCampaignId="";campaignCatalogReady=false;campaignCatalogNote=currentUser?"Loading available campaigns...":"Sign in to load available campaigns.";adAdvertiser="";adSeconds=0;adPhase="";rewardReady=false;rewardBusy=false;watched=0;earnings=0;pending=0;advertiserBalances=[];rewardNote='Loading account rewards…';if(page!=='Account Settings')render();}if(document.getElementById('title').textContent==='Account Settings')show()});
+ client.auth.onAuthStateChange((_event,session)=>{const previous=currentUser?.id;currentUser=session?.user||null;if(previous!==currentUser?.id){setTimeout(syncRewards,0);rewardVersion++;watchNext=false;pendingCampaignId="";cancelRequested=false;canCancel=false;recoveryNeeded=false;recoveryBusy=false;adMessage="";catalogVersion++;catalogUserId=null;availableCampaigns=[];selectedCampaignId="";campaignCatalogReady=false;campaignCatalogNote=currentUser?"Loading available campaigns...":"Sign in to load available campaigns.";adAdvertiser="";adSeconds=0;adPhase="";rewardReady=false;rewardBusy=false;watched=0;earnings=0;pending=0;advertiserBalances=[];rewardNote='Loading account rewards…';if(page!=='Account Settings')render();}if(document.getElementById('title').textContent==='Account Settings')show()});
  loading=false;
  await syncRewards();
 }catch(e){loading=false;rewardNote="Account service unavailable. Refresh to retry.";if(page!=="Account Settings")render();const oldShow=show;show=function(){oldShow();message('Account service could not load. Your demo still works. Refresh and try again.')} }
